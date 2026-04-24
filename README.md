@@ -307,3 +307,6 @@ This version has been tested on hardware for the following:
 - adding alarm patterns
 - storing settings in EEPROM / flash
 - integrating a mobile app or wireless communication
+#   r o o m - c o n t r o l l e r - w i t h - r t o s - a n d - u a r t  
+ #   r o o m - c o n t r o l l e r - w i t h - r t o s - a n d - u a r t  
+ 
