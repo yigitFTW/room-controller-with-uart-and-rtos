@@ -1,0 +1,39 @@
+# Build outputs
+/build/
+/Debug/
+/Release/
+/cmake-build-*/
+
+# STM32 / toolchain artifacts
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.su
+*.o
+*.obj
+*.a
+*.d
+
+# Logs and temporary debug files
+*.log
+gdbClient_log.txt
+stlinkgdbserver_log.txt
+
+# IDE / cache
+.clangd
+.cache/
+.DS_Store
+Thumbs.db
+mx.scratch
+
+# VS Code local files
+.vscode/*.code-workspace
+.vscode/ipch/
+
+# Keep project settings and tracked debug configuration
+!.settings/
+!.vscode/
+!.vscode/launch.json
+!.vscode/tasks.json
