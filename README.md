@@ -1,48 +1,36 @@
 # Room Controller Project
 
-## Türkçe
+## Turkce
 
-### Proje Özeti
-Bu proje, `STM32F407G-DISC1` kartı üzerinde geliştirilen sadeleştirilmiş bir oda kontrol simülasyonudur. Sistem `FreeRTOS` tabanlıdır ve üç ana görevden oluşur:
+### Proje Ozeti
+Bu proje, `STM32F407G-DISC1` karti uzerinde gelistirilen sadelestirilmis bir oda kontrol simulasyonudur. Sistem `FreeRTOS` tabanlidir ve `AUTO` ile `MANUAL` olmak uzere iki modda calisir.
 
-- `Input Task`
-- `Control Task`
-- `Output Task`
+Potansiyometre, gercek sensor yerine kullanilir ve `0-4095` ADC araligindaki deger `0-100` arasi bir `room level` degerine donusturulur.
 
-Gerçek sıcaklık sensörü yerine `potansiyometre` kullanılmıştır. Potansiyometre değeri `0-4095` ADC aralığından okunur ve `0-100` arası bir `room level` değerine dönüştürülür.
-
-Sistem iki modda çalışır:
-
-- `AUTO`
-- `MANUAL`
-
-### Kullanılan Bileşenler
+### Kullanilan Bilesenler
 - `STM32F407G-DISC1`
 - `Potansiyometre`
 - `SG90 Servo Motor`
 - `Buzzer`
-- `USB-UART Dönüştürücü`
-- Kart üzerindeki `B1` butonu
-- Kart üzerindeki `LD4` yeşil LED
-- Kart üzerindeki `LD5` kırmızı LED
+- `USB-UART Donusturucu`
+- Dahili `B1` butonu
+- Dahili `LD4` yesil LED
+- Dahili `LD5` kirmizi LED
 
-### Çalışma Mantığı
+### Calisma Modlari
 
-#### AUTO Mod
-Potansiyometreden okunan `room level` değeri eşik ile karşılaştırılır.
-
-- `level < 60` ise:
-  - `LD4` yeşil LED yanar
-  - buzzer kapalıdır
-  - servo `0°` konumundadır
-
-- `level >= 60` ise:
-  - `LD5` kırmızı LED yanar
+#### AUTO
+- `level < 60`
+  - yesil LED yanar
+  - buzzer kapalidir
+  - servo `0 deg` konumundadir
+- `level >= 60`
+  - kirmizi LED yanar
   - buzzer aktif olur
-  - servo `90°` konumuna gelir
+  - servo `90 deg` konumuna gelir
 
-#### MANUAL Mod
-`B1` butonuna basıldığında sistem `MANUAL` moda geçer. Bu modda kontrol `UART` üzerinden yapılır.
+#### MANUAL
+`B1` butonuna basildiginda sistem `MANUAL` moda gecer. Bu modda kontrol `UART` uzerinden yapilir.
 
 Desteklenen komutlar:
 
@@ -55,123 +43,80 @@ SERVO:90
 SERVO:0
 ```
 
-### FreeRTOS Görevleri
+### FreeRTOS Gorevleri
 
-#### 1. Input Task
-- potansiyometre değerini okur
+#### Input Task
+- potansiyometreyi okur
 - `B1` butonunu okur
-- mod değişimini yönetir
+- mod degisimini yonetir
 
-#### 2. Control Task
-- `AUTO` modda pot değerine göre alarm kararını verir
-- `MANUAL` modda UART ile verilen son komut durumunu kullanır
+#### Control Task
+- `AUTO` modda alarm kararini verir
+- `MANUAL` modda son komut durumunu kullanir
 
-#### 3. Output Task
-- LED çıkışlarını günceller
+#### Output Task
+- LED cikislarini gunceller
 - buzzer durumunu uygular
-- servo açısını ayarlar
-- UART üzerinden durum mesajı yollar
-- UART komutlarını alır ve çözümler
+- servo acisini ayarlar
+- UART uzerinden durum mesaji yollar
+- UART komutlarini alir
 
-### Pin Bağlantıları
+### Pin Baglantilari
 
-| Bileşen | STM32 Pini | Açıklama |
+| Bilesen | STM32 Pini | Aciklama |
 |---|---|---|
-| Potansiyometre orta uç | `PA1` | ADC giriş |
-| Servo sinyal | `PA8` | PWM çıkış |
-| Buzzer IN | `PC6` | PWM / dijital sürme |
-| UART TX | `PA2` | STM32'den PC'ye veri |
+| Potansiyometre orta uc | `PA1` | ADC giris |
+| Servo sinyal | `PA8` | PWM cikis |
+| Buzzer IN | `PC6` | PWM / dijital surme |
+| UART TX | `PA2` | STM32'dan PC'ye veri |
 | UART RX | `PA3` | PC'den STM32'ye veri |
-| Buton | `B1` | Kart üzerindeki dahili buton |
-| Yeşil LED | `LD4` | Kart üzerindeki dahili LED |
-| Kırmızı LED | `LD5` | Kart üzerindeki dahili LED |
+| Buton | `B1` | Dahili buton |
+| Yesil LED | `LD4` | Dahili LED |
+| Kirmizi LED | `LD5` | Dahili LED |
 
-### Bağlantı Notları
-- Potansiyometrenin bir dış bacağı `3.3V`, diğer dış bacağı `GND`, orta ucu `PA1` olmalıdır.
-- Servo için mümkünse harici `5V` besleme kullanılmalıdır.
-- Buzzer modülü `VCC`, `GND` ve `IN` bağlantılarıyla bağlanmalıdır.
-- `UART` bağlantısında hatlar çapraz bağlanır:
-  - `STM32 PA2 (TX)` -> `USB-UART RX`
-  - `STM32 PA3 (RX)` -> `USB-UART TX`
-- Tüm sistemde `GND` ortak olmalıdır.
-
-### Dokümantasyon
-- [Docs ana sayfası](./docs/README.md)
-- [Bağlantı şeması](./docs/connection-schematic.md)
+### Dokumantasyon
+- [Docs ana sayfasi](./docs/README.md)
+- [Baglanti semasi](./docs/connection-schematic.md)
 - [Blok diyagram](./docs/block-diagram.md)
-- [Durum diyagramı](./docs/state-diagram.md)
+- [Durum diyagrami](./docs/state-diagram.md)
 
-#### Özel Bağlantı Şeması
-![Türkçe bağlantı şeması](./docs/assets/connection-schematic-tr-custom.png)
+#### Turkce Ozel Baglanti Semasi
+![Turkce baglanti semasi](./docs/assets/connection-schematic-tr-custom.png)
 
-### UART Durum Mesajı
-Sistem seri terminale aşağıdaki formata benzer mesajlar gönderir:
-
-```text
-MODE:AUTO LEVEL:64 RAW:2633 STATE:ALARM LED:RED BUZZER:ON SERVO:90
-```
-
-### Seri Terminal Ayarları
-UART testleri için örnek terminal ayarları:
-
+### Seri Terminal Ayarlari
 - `115200 baud`
 - `8 data bits`
 - `no parity`
 - `1 stop bit`
 - `no flow control`
 
-`PuTTY` veya benzeri bir seri terminal programı kullanılabilir.
-
-### Derleme ve Yükleme
-Proje STM32 tabanlıdır ve `CMake` ile derlenebilir. Aynı zamanda `VS Code + ST-LINK` ile karta yüklenip debug edilebilir.
-
-Örnek derleme:
+### Derleme
 
 ```powershell
 cmake --build --preset Debug
 ```
 
 ### Test Durumu
-Bu sürüm donanım üzerinde aşağıdaki başlıklarda test edilmiştir:
-
-- `AUTO` mod davranışı
-- `MANUAL` mod davranışı
-- buton ile mod geçişi
+Bu surum donanim uzerinde test edilmistir:
+- `AUTO` mod
+- `MANUAL` mod
+- buton ile mod gecisi
 - potansiyometre okuma
-- LED kontrolü
-- buzzer kontrolü
-- servo kontrolü
-- UART üzerinden komut alma
-- UART üzerinden durum çıktısı verme
-
-### Gelecekte Geliştirilebilecek Özellikler
-- gerçek sıcaklık / nem sensörü ekleme
-- OLED veya LCD ekran ekleme
-- UART komut setini genişletme
-- eşik değerini UART üzerinden değiştirme
-- alarm desenleri ekleme
-- EEPROM / flash ile ayar saklama
-- mobil uygulama veya kablosuz haberleşme entegrasyonu
+- LED kontrolu
+- buzzer kontrolu
+- servo kontrolu
+- UART komut alma ve durum ciktisi
 
 ---
 
 ## English
 
 ### Project Overview
-This project is a simplified room controller simulation developed on the `STM32F407G-DISC1` board. The system is based on `FreeRTOS` and consists of three main tasks:
+This project is a simplified room controller simulation developed on the `STM32F407G-DISC1` board. The system is based on `FreeRTOS` and operates in two modes: `AUTO` and `MANUAL`.
 
-- `Input Task`
-- `Control Task`
-- `Output Task`
+Instead of a real sensor, a potentiometer is used. The `0-4095` ADC value is converted into a `0-100` `room level`.
 
-Instead of using a real temperature sensor, a `potentiometer` is used as a simulated room input. The potentiometer is read in the `0-4095` ADC range and converted into a `0-100` `room level`.
-
-The system operates in two modes:
-
-- `AUTO`
-- `MANUAL`
-
-### Components Used
+### Components
 - `STM32F407G-DISC1`
 - `Potentiometer`
 - `SG90 Servo Motor`
@@ -181,23 +126,20 @@ The system operates in two modes:
 - On-board `LD4` green LED
 - On-board `LD5` red LED
 
-### Working Principle
+### Operating Modes
 
-#### AUTO Mode
-The `room level` value derived from the potentiometer is compared against a threshold.
-
-- If `level < 60`:
-  - `LD4` green LED turns on
-  - buzzer remains off
-  - servo stays at `0°`
-
-- If `level >= 60`:
-  - `LD5` red LED turns on
+#### AUTO
+- `level < 60`
+  - green LED turns on
+  - buzzer stays off
+  - servo stays at `0 deg`
+- `level >= 60`
+  - red LED turns on
   - buzzer turns on
-  - servo moves to `90°`
+  - servo moves to `90 deg`
 
-#### MANUAL Mode
-When the `B1` button is pressed, the system switches to `MANUAL` mode. In this mode, outputs are controlled through `UART`.
+#### MANUAL
+When the `B1` button is pressed, the system switches to `MANUAL` mode. In this mode, outputs are controlled over `UART`.
 
 Supported commands:
 
@@ -212,21 +154,21 @@ SERVO:0
 
 ### FreeRTOS Tasks
 
-#### 1. Input Task
+#### Input Task
 - reads the potentiometer
 - reads the `B1` button
 - handles mode switching
 
-#### 2. Control Task
-- decides the alarm state in `AUTO` mode based on the potentiometer value
-- uses the latest UART-controlled output state in `MANUAL` mode
+#### Control Task
+- decides the alarm state in `AUTO` mode
+- uses the last command state in `MANUAL` mode
 
-#### 3. Output Task
+#### Output Task
 - updates LED outputs
 - applies buzzer state
 - sets servo angle
-- sends status messages over UART
-- receives and parses UART commands
+- sends UART status messages
+- receives UART commands
 
 ### Pin Mapping
 
@@ -241,72 +183,35 @@ SERVO:0
 | Green LED | `LD4` | On-board LED |
 | Red LED | `LD5` | On-board LED |
 
-### Wiring Notes
-- One outer pin of the potentiometer should be connected to `3.3V`, the other outer pin to `GND`, and the wiper to `PA1`.
-- An external `5V` supply is recommended for the servo.
-- The buzzer module should be connected through `VCC`, `GND`, and `IN`.
-- UART lines must be crossed:
-  - `STM32 PA2 (TX)` -> `USB-UART RX`
-  - `STM32 PA3 (RX)` -> `USB-UART TX`
-- All grounds must be common.
-
 ### Documentation
 - [Docs home](./docs/README.md)
 - [Connection schematic](./docs/connection-schematic.md)
 - [Block diagram](./docs/block-diagram.md)
 - [State diagram](./docs/state-diagram.md)
 
-#### Custom Connection Schematic
+#### English Custom Connection Schematic
 ![English connection schematic](./docs/assets/connection-schematic-en-custom.png)
 
-### UART Status Output
-The system periodically sends status messages to a serial terminal in a format similar to this:
-
-```text
-MODE:AUTO LEVEL:64 RAW:2633 STATE:ALARM LED:RED BUZZER:ON SERVO:90
-```
-
 ### Serial Terminal Settings
-Recommended UART terminal settings:
-
 - `115200 baud`
 - `8 data bits`
 - `no parity`
 - `1 stop bit`
 - `no flow control`
 
-`PuTTY` or any similar serial terminal can be used.
-
-### Build and Flash
-The project can be built with `CMake`. It can also be flashed and debugged using `VS Code + ST-LINK`.
-
-Example build command:
+### Build
 
 ```powershell
 cmake --build --preset Debug
 ```
 
 ### Test Status
-This version has been tested on hardware for the following:
-
-- `AUTO` mode behavior
-- `MANUAL` mode behavior
+This version has been validated on hardware for:
+- `AUTO` mode
+- `MANUAL` mode
 - mode switching with the button
 - potentiometer reading
 - LED control
 - buzzer control
 - servo control
-- receiving UART commands
-- sending UART status messages
-
-### Possible Future Improvements
-- adding a real temperature / humidity sensor
-- adding an OLED or LCD display
-- extending the UART command set
-- changing the threshold over UART
-- adding alarm patterns
-- storing settings in EEPROM / flash
-- integrating a mobile app or wireless communication
-#   r o o m - c o n t r o l l e r - w i t h - r t o s - a n d - u a r t  
- #   r o o m - c o n t r o l l e r - w i t h - r t o s - a n d - u a r t  
- 
+- UART command input and status output
